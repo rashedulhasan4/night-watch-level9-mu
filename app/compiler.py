@@ -135,8 +135,8 @@ class Compiler:
         out = []
         for meta, c in zip(enabled, results):
             if c is None:
-                log.error("could not compile rule %s; it will never match", meta["id"])
-                continue
+                log.error("could not compile rule %s; failing the ruleset (422)", meta["id"])
+                return None
             out.append({"id": meta["id"], "priority": meta["priority"], "enabled": True,
                         "when": c["when"], "then": c["then"], "stop": c["stop"]})
             log.info("rule %s: %s", meta["id"], json.dumps(c))
