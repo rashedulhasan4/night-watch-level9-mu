@@ -1,3 +1,0 @@
-{
-  "install": "sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true; if command -v uv >/dev/null 2>&1; then uv venv --allow-existing .venv && uv pip install --python .venv/bin/python fastapi 'uvicorn[standard]' httpx pytest pytest-asyncio ruff aiosqlite && ([ ! -f requirements.txt ] || uv pip install --python .venv/bin/python -r requirements.txt); else [ -d .venv ] || python3 -m venv .venv; .venv/bin/pip install --no-input --upgrade fastapi 'uvicorn[standard]' httpx pytest pytest-asyncio ruff aiosqlite && ([ ! -f requirements.txt ] || .venv/bin/pip install --no-input -r requirements.txt); fi; VENV_LINE=\"export PATH=\\\"$(pwd)/.venv/bin:\\$PATH\\\"\"; grep -qxF \"$VENV_LINE\" ~/.bashrc || echo \"$VENV_LINE\" >> ~/.bashrc"
-}

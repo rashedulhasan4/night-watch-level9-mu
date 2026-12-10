@@ -1,4 +1,5 @@
 import json
+import re
 import logging
 
 from fastapi import FastAPI, Request
@@ -11,21 +12,37 @@ from .validate import Invalid, validate_event
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("nightwatch")
 
-app = FastAPI(title="Night Watch")
+fastapi_app = FastAPI(title="Night Watch", redirect_slashes=False)
 engine = Engine(Compiler())
+app = fastapi_app
 
 
-@app.get("/health")
+class NormalizePath:
+    """Route //decide, /decide/ and //health/ the same as /decide and /health (no redirects)."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = re.sub(r"/{2,}", "/", scope.get("path") or "/")
+            if len(path) > 1:
+                path = path.rstrip("/") or "/"
+            scope = dict(scope, path=path, raw_path=path.encode())
+        await self.inner(scope, receive, send)
+
+
+@fastapi_app.get("/health")
 async def health():
     return {"status": "ok"}
 
 
-@app.get("/")
+@fastapi_app.get("/")
 async def root():
     return {"status": "ok", "service": "night-watch"}
 
 
-@app.post("/decide")
+@fastapi_app.post("/decide")
 async def decide(request: Request):
     raw = await request.body()
     try:
@@ -42,3 +59,6 @@ async def decide(request: Request):
         log.exception("handle failed")
         status, body = 200, {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
     return JSONResponse(body, status_code=status)
+
+
+app = NormalizePath(fastapi_app)
