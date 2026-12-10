@@ -105,6 +105,8 @@ def run_rules(ruleset, ctx):
     decision = max((r["then"]["decision"] for r in matched), key=lambda d: SEVERITY[d])
     reasons = []
     for r in matched:
+        if r["then"]["decision"] != decision:
+            continue  # organizer clarification: only the winning decision's rules give reasons
         rc = r["then"].get("reason") or "NONE"
         if rc != "NONE" and rc not in reasons:
             reasons.append(rc)
