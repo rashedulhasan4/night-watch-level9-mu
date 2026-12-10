@@ -35,3 +35,26 @@ Keep `--workers 1`: night state lives in memory in one process.
 ## Deploy (Render)
 
 `render.yaml` is included: New + Blueprint, pick this repo. Add an uptime monitor hitting `/health` every 5 minutes so the free instance never sleeps during the 48-hour window.
+
+## Tech stack
+
+- Python 3.12, FastAPI, Uvicorn (single process, single asyncio loop, so per-night state needs no locks and cannot double-spend)
+- In-memory per-`session_id` state (balances, holds, freezes, history, compiled ruleset)
+- Deterministic rule parser first; optional LLM fallback (Anthropic or any OpenAI-compatible API) only for sentences the parser cannot read
+- Hosting: Render (free web service)
+
+## Setup
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --port 8000 --workers 1
+```
+
+## AI tools used
+
+- Antigravity (Google DeepMind coding assistant) for repository setup, review and fixes
+- AI coding assistants were used to help write and test parts of this code
+- Optional runtime LLM fallback for rule compilation (disabled unless an API key env var is set)
+
+Team: level9_MU
