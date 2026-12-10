@@ -53,6 +53,9 @@ async def decide(request: Request):
         validate_event(ev)
     except Invalid as e:
         return JSONResponse({"error": e.code}, status_code=e.status)
+    except Exception:
+        log.exception("validation crashed")
+        return JSONResponse({"error": "INVALID_FIELD"}, status_code=400)
     try:
         status, body = await engine.handle(ev)
     except Exception:

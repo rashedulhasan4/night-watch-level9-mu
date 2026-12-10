@@ -108,6 +108,7 @@ def extract_outcome(text):
 
 def condition_text(text):
     """Strip glue around the outcome marker; return the condition part."""
+    text = re.sub(r"^\s*(?:here'?s|here is|this is) (?:the|a|our|one) (?:rule|check)\s*:?|\b(?:after|once|then|so) you\b|\b,?\s*which you (?:should )?do\b|\byou should\b|\bplease\b|\bthe desk wants you to\b", " ", text, flags=re.I)
     text = re.sub(r"\b(?:when|if|once) (?:you see (?:that|this)|that happens|so|that is the case|all that is true)\b\s*,?|\bin (?:that|this|which) case\b\s*,?", " ", text, flags=re.I)
     parts = [p for p in re.split(r"@@OUT@@", text)]
     before = parts[0]
@@ -150,8 +151,8 @@ def tokenize_structure(cond):
     s = re.sub(r"\bor\s+less\b", "ORLESS", s, flags=re.I)
     s = re.sub(r"\bor\s+fewer\b", "ORLESS", s, flags=re.I)
     s = re.sub(r"\bmissing\s+or\s+null\b", "MISSINGNULL", s, flags=re.I)
-    s = re.sub(r"\btransfers?\s+or\s+logins?\b|\blogins?\s+or\s+transfers?\b", "TRORLOGIN", s, flags=re.I)
-    s = re.sub(r"\btransfers?\s+or\s+(?:mfs\s+)?cash[- ]?outs?\b|\b(?:mfs\s+)?cash[- ]?outs?\s+or\s+transfers?\b", "TRORCASH", s, flags=re.I)
+    s = re.sub(r"\btransfers?\s+(?:or|and)\s+logins?\b|\blogins?\s+(?:or|and)\s+transfers?\b", "TRORLOGIN", s, flags=re.I)
+    s = re.sub(r"\btransfers?\s+(?:or|and)\s+(?:mfs\s+)?cash[- ]?outs?\b|\b(?:mfs\s+)?cash[- ]?outs?\s+(?:or|and)\s+transfers?\b", "TRORCASH", s, flags=re.I)
     # protect value lists after one of / none of / any of these
     elem = r"(?:QQ\d+QQ|-?\d+|true|false|null|[A-Z][A-Z0-9_+\-]*|\d+-\d+|60\+)"
     sep = r"(?:\s*,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+)"

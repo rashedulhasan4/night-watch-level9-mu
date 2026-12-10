@@ -105,8 +105,6 @@ class Session:
         if not self.pending:
             return
         lo = min(self.pending)
-        for s in range(self.next_seq, lo):
-            self.given_up.add(s)
         if lo > self.next_seq:
             log.info("session %s gave up seqs %s..%s", self.id, self.next_seq, lo - 1)
             self.next_seq = lo
